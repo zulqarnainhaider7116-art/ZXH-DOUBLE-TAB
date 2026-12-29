@@ -1,13 +1,10 @@
 package com.zxh.official.doubletap
 
-import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.admin.DevicePolicyManager
 import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import android.provider.Settings
-import android.view.accessibility.AccessibilityManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +14,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -52,14 +51,8 @@ private val themes = listOf(
 
 class MainActivity : ComponentActivity() {
     private val adminState = mutableStateOf(false)
-    private val accessibilityState = mutableStateOf(false)
     private fun adminComponent() = ComponentName(this, LockAdminReceiver::class.java)
     private fun adminEnabled(): Boolean = (getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).isAdminActive(adminComponent())
-    private fun accessibilityEnabled(): Boolean {
-        val manager = getSystemService(Context.ACCESSIBILITY_SERVICE) as AccessibilityManager
-        return manager.getEnabledAccessibilityServiceList(AccessibilityServiceInfo.FEEDBACK_ALL_MASK)
-            .any { it.resolveInfo.serviceInfo.packageName == packageName && it.resolveInfo.serviceInfo.name == GlobalDoubleTapService::class.java.name }
-    }
     private val adminRequest = registerForActivityResult(ActivityResultContracts.StartActivityForResult()) { adminState.value = adminEnabled() }
     private fun requestAdmin() {
         adminRequest.launch(Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN).apply {
@@ -67,19 +60,17 @@ class MainActivity : ComponentActivity() {
             putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION, "Allows ZXH Double Tap to lock the screen when the double-tap gesture is detected.")
         })
     }
-    private fun openAccessibility() { startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS)) }
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         adminState.value = adminEnabled()
-        accessibilityState.value = accessibilityEnabled()
         val prefs = getSharedPreferences("zxh_double_tap_settings", Context.MODE_PRIVATE)
         val initial = prefs.getString("theme_id","sky") ?: "sky"
         setContent {
             var chosen by remember { mutableStateOf(themes.firstOrNull { it.id == initial } ?: themes.first()) }
             MaterialTheme(colorScheme = lightColorScheme(primary=chosen.primary, background=chosen.bg, surface=Color.White, onBackground=chosen.ink, onSurface=chosen.ink)) {
-                Home(chosen, adminState.value, accessibilityState.value,
+                Home(chosen, adminState.value,
                     onTheme = { chosen=it; prefs.edit().putString("theme_id",it.id).apply() },
-                    onAdmin=requestAdmin, onAccessibility=openAccessibility,
+                    onAdmin=requestAdmin,
                     onManualLock={
                         if (adminEnabled()) (getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).lockNow()
                         else requestAdmin()
@@ -90,13 +81,12 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         adminState.value = adminEnabled()
-        accessibilityState.value = accessibilityEnabled()
     }
 }
 
 @Composable
-private fun Home(t: AppTheme, admin: Boolean, accessibility: Boolean, onTheme:(AppTheme)->Unit, onAdmin:()->Unit, onAccessibility:()->Unit, onManualLock:()->Unit) {
-    Column(Modifier.fillMaxSize().background(t.bg).verticalScroll(rememberScrollState()).padding(horizontal=20.dp, vertical=18.dp), verticalArrangement=Arrangement.spacedBy(16.dp)) {
+private fun Home(t: AppTheme, admin: Boolean, onTheme:(AppTheme)->Unit, onAdmin:()->Unit, onManualLock:()->Unit) {
+    Column(Modifier.fillMaxSize().background(t.bg).pointerInput(Unit) { detectTapGestures(onDoubleTap = { onManualLock() }) }.verticalScroll(rememberScrollState()).padding(horizontal=20.dp, vertical=18.dp), verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(50.dp).shadow(8.dp,RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(t.second,t.primary)),RoundedCornerShape(17.dp)), contentAlignment=Alignment.Center) {
                 Text("ZXH",color=Color.White,fontWeight=FontWeight.Black,fontSize=15.sp)
@@ -117,13 +107,12 @@ private fun Home(t: AppTheme, admin: Boolean, accessibility: Boolean, onTheme:(A
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Box(Modifier.size(44.dp).background(t.soft,RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center) { Icon(Icons.Rounded.TouchApp,null,tint=t.primary,modifier=Modifier.size(24.dp)) }
                     Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f)) { Text("Double-tap on clickable controls",fontWeight=FontWeight.Bold,fontSize=15.sp,color=t.ink); Text("Blank areas and screen-off wake are not supported",fontSize=10.sp,color=t.muted) }
-                    StatusPill(if(accessibility && admin) "READY" else "SETUP", accessibility && admin, t)
+                    Column(Modifier.weight(1f)) { Text("Double-tap to lock",fontWeight=FontWeight.Bold,fontSize=15.sp,color=t.ink); Text("Works while this app is open",fontSize=10.sp,color=t.muted) }
+                    StatusPill(if(admin) "READY" else "SETUP", admin, t)
                 }
                 HorizontalDivider(color=t.bg)
-                PermissionLine("Accessibility service","Detects double-tap click gestures",accessibility,t,onAccessibility)
                 PermissionLine("Device administrator","Allows the phone to lock securely",admin,t,onAdmin)
-                Text("This service only receives click events from interactive controls. It cannot detect taps anywhere on the display or wake a screen that is already off.",fontSize=10.sp,color=t.muted)
+                Text("Double-tap works while this app is open. Android does not allow an ordinary app to detect taps across other apps or wake the screen while it is off.",fontSize=10.sp,color=t.muted)
             }
         }
         Surface(color=t.primary,shape=RoundedCornerShape(25.dp),shadowElevation=5.dp,modifier=Modifier.fillMaxWidth().clickable { onManualLock() }) {
