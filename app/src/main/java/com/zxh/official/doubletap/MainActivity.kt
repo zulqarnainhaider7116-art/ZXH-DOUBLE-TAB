@@ -15,6 +15,8 @@ import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
@@ -94,7 +96,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Home(t: AppTheme, admin: Boolean, accessibility: Boolean, onTheme:(AppTheme)->Unit, onAdmin:()->Unit, onAccessibility:()->Unit, onManualLock:()->Unit) {
-    Column(Modifier.fillMaxSize().background(t.bg).padding(horizontal=20.dp, vertical=18.dp), verticalArrangement=Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().background(t.bg).verticalScroll(rememberScrollState()).padding(horizontal=20.dp, vertical=18.dp), verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(50.dp).shadow(8.dp,RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(t.second,t.primary)),RoundedCornerShape(17.dp)), contentAlignment=Alignment.Center) {
                 Text("ZXH",color=Color.White,fontWeight=FontWeight.Black,fontSize=15.sp)
@@ -160,7 +162,6 @@ private fun Home(t: AppTheme, admin: Boolean, accessibility: Boolean, onTheme:(A
                 Text("No ads • No analytics • No internet permission",fontSize=10.sp,color=t.muted,fontWeight=FontWeight.SemiBold)
             }
         }
-        Spacer(Modifier.weight(1f))
         Text("BRAND ALWAYS  ZXH-OFFICIAL",Modifier.fillMaxWidth(),textAlign=TextAlign.Center,color=t.muted,fontSize=9.sp,fontWeight=FontWeight.Bold,letterSpacing=1.4.sp)
     }
 }
