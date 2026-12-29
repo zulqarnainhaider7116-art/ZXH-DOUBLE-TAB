@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ZXH Double Tap</string>
+    <string name="admin_description">Allows ZXH Double Tap to lock the screen when you double-tap the lock card.</string>
+</resources>
