@@ -14,8 +14,12 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.TouchApp
@@ -31,10 +35,24 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-private val Ink = Color(0xFF20304F)
-private val Blue = Color(0xFF4778D8)
-private val Pale = Color(0xFFF3F7FF)
-private val Muted = Color(0xFF75829A)
+private data class AppTheme(
+    val id: String,
+    val name: String,
+    val primary: Color,
+    val background: Color,
+    val ink: Color,
+    val muted: Color,
+    val tint: Color,
+    val accent: Color
+)
+
+private val AppThemes = listOf(
+    AppTheme("ocean", "Ocean", Color(0xFF4778D8), Color(0xFFF3F7FF), Color(0xFF20304F), Color(0xFF75829A), Color(0xFFEAF1FF), Color(0xFF6FA0F5)),
+    AppTheme("mint", "Mint", Color(0xFF269B78), Color(0xFFF1FAF6), Color(0xFF183C35), Color(0xFF718B82), Color(0xFFE2F5EC), Color(0xFF70C9A8)),
+    AppTheme("lavender", "Lavender", Color(0xFF8067C8), Color(0xFFF7F4FF), Color(0xFF30264D), Color(0xFF857B9B), Color(0xFFEFEAFF), Color(0xFFAA96E8)),
+    AppTheme("peach", "Peach", Color(0xFFD87555), Color(0xFFFFF6F1), Color(0xFF4A3028), Color(0xFF9A7D72), Color(0xFFFFEDE4), Color(0xFFF0A181)),
+    AppTheme("classic", "Classic", Color(0xFF526477), Color(0xFFF6F8FA), Color(0xFF263746), Color(0xFF7A8995), Color(0xFFEAF0F4), Color(0xFF9AAEBC))
+)
 
 class MainActivity : ComponentActivity() {
     private val adminState = mutableStateOf(false)
@@ -64,17 +82,36 @@ class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         adminState.value = isAdminEnabled()
+        val prefs = getSharedPreferences("zxh_double_tap_settings", Context.MODE_PRIVATE)
+        val savedTheme = prefs.getString("theme_id", "ocean") ?: "ocean"
         setContent {
-            val enabled = adminState.value
+            var selectedTheme by remember {
+                mutableStateOf(AppThemes.firstOrNull { it.id == savedTheme } ?: AppThemes.first())
+            }
+            val theme = selectedTheme
             MaterialTheme(colorScheme = lightColorScheme(
-                primary = Blue, background = Pale, surface = Color.White,
-                onPrimary = Color.White, onBackground = Ink, onSurface = Ink
+                primary = theme.primary,
+                background = theme.background,
+                surface = Color.White,
+                onPrimary = Color.White,
+                onBackground = theme.ink,
+                onSurface = theme.ink
             )) {
-                Surface(Modifier.fillMaxSize(), color = Pale) {
-                    HomeScreen(enabled, ::requestAdmin, {
-                        lockNow()
-                        adminState.value = isAdminEnabled()
-                    }, ::openPhoneSettings)
+                Surface(Modifier.fillMaxSize(), color = theme.background) {
+                    HomeScreen(
+                        adminEnabled = adminState.value,
+                        theme = theme,
+                        onThemeSelected = {
+                            selectedTheme = it
+                            prefs.edit().putString("theme_id", it.id).apply()
+                        },
+                        onRequestAdmin = ::requestAdmin,
+                        onLock = {
+                            lockNow()
+                            adminState.value = isAdminEnabled()
+                        },
+                        onWakeSettings = ::openPhoneSettings
+                    )
                 }
             }
         }
@@ -88,95 +125,130 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun HomeScreen(
     adminEnabled: Boolean,
+    theme: AppTheme,
+    onThemeSelected: (AppTheme) -> Unit,
     onRequestAdmin: () -> Unit,
     onLock: () -> Unit,
     onWakeSettings: () -> Unit
 ) {
     Column(
-        Modifier.fillMaxSize().background(Pale).padding(horizontal = 20.dp, vertical = 22.dp),
-        verticalArrangement = Arrangement.spacedBy(18.dp)
+        Modifier.fillMaxSize().background(theme.background).padding(horizontal = 20.dp, vertical = 18.dp),
+        verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.size(48.dp).background(
-                Brush.linearGradient(listOf(Color(0xFF6FA0F5), Blue)), RoundedCornerShape(16.dp)
+                Brush.linearGradient(listOf(theme.accent, theme.primary)), RoundedCornerShape(16.dp)
             ), contentAlignment = Alignment.Center) {
                 Text("ZXH", color = Color.White, fontWeight = FontWeight.Black, fontSize = 14.sp)
             }
             Spacer(Modifier.width(12.dp))
             Column {
-                Text("ZXH OFFICIAL", color = Muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.5.sp)
-                Text("Double Tap", color = Ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
+                Text("ZXH-OFFICIAL", color = theme.muted, fontSize = 11.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp)
+                Text("Double Tap", color = theme.ink, fontSize = 23.sp, fontWeight = FontWeight.ExtraBold)
             }
             Spacer(Modifier.weight(1f))
             Surface(color = Color(0xFFE6F5EC), shape = RoundedCornerShape(50)) {
-                Text("FREE  ·  NO ADS", Modifier.padding(horizontal = 11.dp, vertical = 7.dp),
-                    color = Color(0xFF23824C), fontSize = 10.sp, fontWeight = FontWeight.Bold)
+                Text("FREE · NO ADS", Modifier.padding(horizontal = 10.dp, vertical = 7.dp),
+                    color = Color(0xFF23824C), fontSize = 9.sp, fontWeight = FontWeight.Bold)
             }
         }
-        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-            Text("A simpler way to power down.", fontSize = 25.sp, lineHeight = 31.sp, fontWeight = FontWeight.Bold, color = Ink)
-            Text("Two quick taps. Less power-button use.", color = Muted, fontSize = 14.sp)
+        Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+            Text("A simpler way to power down.", fontSize = 24.sp, lineHeight = 29.sp, fontWeight = FontWeight.Bold, color = theme.ink)
+            Text("Two quick taps. Less power-button use.", color = theme.muted, fontSize = 13.sp)
         }
+
+        Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("CHOOSE YOUR LOOK", color = theme.muted, fontSize = 10.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 1.2.sp)
+                Spacer(Modifier.weight(1f))
+                Text(theme.name, color = theme.primary, fontSize = 11.sp, fontWeight = FontWeight.Bold)
+            }
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(9.dp), contentPadding = PaddingValues(end = 2.dp)) {
+                items(AppThemes, key = { it.id }) { option ->
+                    val selected = option.id == theme.id
+                    Surface(
+                        shape = RoundedCornerShape(16.dp),
+                        color = if (selected) Color.White else theme.background,
+                        border = BorderStroke(if (selected) 1.5.dp else 1.dp,
+                            if (selected) theme.primary else theme.muted.copy(alpha = 0.22f)),
+                        modifier = Modifier.clickable { onThemeSelected(option) }
+                    ) {
+                        Row(
+                            Modifier.padding(horizontal = 11.dp, vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                            horizontalArrangement = Arrangement.spacedBy(7.dp)
+                        ) {
+                            Box(Modifier.size(17.dp).background(option.primary, CircleShape),
+                                contentAlignment = Alignment.Center) {
+                                if (selected) Icon(Icons.Rounded.Check, null, tint = Color.White, modifier = Modifier.size(12.dp))
+                            }
+                            Text(option.name, color = theme.ink, fontSize = 11.sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+        }
+
         Surface(
             shape = RoundedCornerShape(28.dp), color = Color.White,
-            border = BorderStroke(1.dp, Color(0xFFE2EAF7)), shadowElevation = 5.dp,
-            modifier = Modifier.fillMaxWidth().height(220.dp).pointerInput(adminEnabled) {
+            border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.13f)), shadowElevation = 5.dp,
+            modifier = Modifier.fillMaxWidth().height(205.dp).pointerInput(adminEnabled) {
                 detectTapGestures(onDoubleTap = { onLock() })
             }
         ) {
-            Column(Modifier.fillMaxSize().padding(22.dp),
+            Column(Modifier.fillMaxSize().padding(20.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.Center) {
-                Box(Modifier.size(70.dp).background(Color(0xFFEAF1FF), RoundedCornerShape(24.dp)),
+                Box(Modifier.size(64.dp).background(theme.tint, RoundedCornerShape(22.dp)),
                     contentAlignment = Alignment.Center) {
-                    Icon(Icons.Rounded.Lock, null, tint = Blue, modifier = Modifier.size(34.dp))
+                    Icon(Icons.Rounded.Lock, null, tint = theme.primary, modifier = Modifier.size(32.dp))
                 }
-                Spacer(Modifier.height(14.dp))
-                Text("DOUBLE-TAP TO LOCK", color = Ink, fontSize = 17.sp, fontWeight = FontWeight.ExtraBold)
+                Spacer(Modifier.height(11.dp))
+                Text("DOUBLE-TAP TO LOCK", color = theme.ink, fontSize = 16.sp, fontWeight = FontWeight.ExtraBold)
                 Text(if (adminEnabled) "Tap this card twice to lock your screen"
                     else "Enable screen-lock permission, then tap twice",
-                    color = Muted, fontSize = 12.sp, textAlign = TextAlign.Center)
-                Spacer(Modifier.height(12.dp))
+                    color = theme.muted, fontSize = 12.sp, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(10.dp))
                 Text(if (adminEnabled) "LOCK READY" else "SETUP REQUIRED",
-                    color = if (adminEnabled) Color(0xFF23824C) else Blue,
+                    color = if (adminEnabled) Color(0xFF23824C) else theme.primary,
                     fontSize = 10.sp, fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp)
             }
         }
         if (!adminEnabled) {
-            Button(onClick = onRequestAdmin, modifier = Modifier.fillMaxWidth().height(52.dp),
+            Button(onClick = onRequestAdmin, modifier = Modifier.fillMaxWidth().height(50.dp),
                 shape = RoundedCornerShape(17.dp)) {
                 Text("Enable screen-lock permission", fontWeight = FontWeight.Bold)
             }
         } else {
-            OutlinedButton(onClick = onLock, modifier = Modifier.fillMaxWidth().height(52.dp),
-                shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, Color(0xFFB8CBEF))) {
+            OutlinedButton(onClick = onLock, modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(17.dp), border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.35f))) {
                 Icon(Icons.Rounded.Lock, null, modifier = Modifier.size(18.dp))
                 Spacer(Modifier.width(8.dp))
                 Text("Lock screen now", fontWeight = FontWeight.Bold)
             }
         }
-        Surface(shape = RoundedCornerShape(24.dp), color = Color.White,
-            border = BorderStroke(1.dp, Color(0xFFE2EAF7)),
+        Surface(shape = RoundedCornerShape(22.dp), color = Color.White,
+            border = BorderStroke(1.dp, theme.primary.copy(alpha = 0.12f)),
             modifier = Modifier.fillMaxWidth().clickable { onWakeSettings() }) {
-            Row(Modifier.padding(18.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(46.dp).background(Color(0xFFEAF7F2), RoundedCornerShape(15.dp)),
+            Row(Modifier.padding(15.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(43.dp).background(Color(0xFFEAF7F2), RoundedCornerShape(14.dp)),
                     contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.TouchApp, null, tint = Color(0xFF27956B))
                 }
-                Spacer(Modifier.width(13.dp))
-                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Double-Tap to Wake", color = Ink, fontWeight = FontWeight.Bold, fontSize = 15.sp)
-                    Text("Enable the built-in XOS gesture in phone settings.", color = Muted, fontSize = 11.sp)
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+                    Text("Double-Tap to Wake", color = theme.ink, fontWeight = FontWeight.Bold, fontSize = 14.sp)
+                    Text("Open XOS settings for the built-in gesture.", color = theme.muted, fontSize = 11.sp)
                 }
-                Icon(Icons.Rounded.Settings, "Open settings", tint = Blue)
+                Icon(Icons.Rounded.Settings, "Open settings", tint = theme.primary)
             }
         }
-        Text("Wake gestures are controlled by your phone's XOS firmware. This app opens Settings; it cannot secretly change system gestures.",
-            color = Muted, fontSize = 10.sp, lineHeight = 15.sp, textAlign = TextAlign.Center,
+        Text("Wake gestures are controlled by your phone's XOS firmware. This app opens Settings; it cannot change system gestures itself.",
+            color = theme.muted, fontSize = 10.sp, lineHeight = 14.sp, textAlign = TextAlign.Center,
             modifier = Modifier.fillMaxWidth().padding(horizontal = 5.dp))
         Spacer(Modifier.weight(1f))
-        Text("BRAND ALWAYS ZXH-OFFICIAL", color = Color(0xFF9AA6BA), fontSize = 10.sp,
-            fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, modifier = Modifier.fillMaxWidth(),
+        Text("BRAND ALWAYS ZXH-OFFICIAL", color = theme.muted.copy(alpha = 0.8f), fontSize = 10.sp,
+            fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, modifier = Modifier.fillMaxWidth(),
             textAlign = TextAlign.Center)
     }
 }
