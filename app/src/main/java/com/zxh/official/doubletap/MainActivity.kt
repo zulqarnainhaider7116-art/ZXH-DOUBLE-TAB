@@ -107,8 +107,7 @@ private fun Home(t: AppTheme, admin: Boolean, accessibility: Boolean, onTheme:(A
             Surface(color=Color(0xFFE4F5EA),shape=CircleShape) { Text("FREE  •  NO ADS",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFF26764B),fontSize=9.sp,fontWeight=FontWeight.ExtraBold) }
         }
         Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text("Lock your phone with
-a simple double tap.",fontSize=26.sp,lineHeight=31.sp,fontWeight=FontWeight.Bold,color=t.ink)
+            Text("Lock your phone with\na simple double tap.",fontSize=26.sp,lineHeight=31.sp,fontWeight=FontWeight.Bold,color=t.ink)
             Text("Less button pressing. More convenience.",fontSize=13.sp,color=t.muted)
         }
         Surface(color=Color.White,shape=RoundedCornerShape(27.dp),border=BorderStroke(1.dp,t.primary.copy(alpha=.10f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth()) {
@@ -116,13 +115,13 @@ a simple double tap.",fontSize=26.sp,lineHeight=31.sp,fontWeight=FontWeight.Bold
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Box(Modifier.size(44.dp).background(t.soft,RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center) { Icon(Icons.Rounded.TouchApp,null,tint=t.primary,modifier=Modifier.size(24.dp)) }
                     Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f)) { Text("Global double-tap lock",fontWeight=FontWeight.Bold,fontSize=15.sp,color=t.ink); Text("Gesture service status",fontSize=11.sp,color=t.muted) }
+                    Column(Modifier.weight(1f)) { Text("Double-tap on clickable controls",fontWeight=FontWeight.Bold,fontSize=15.sp,color=t.ink); Text("Blank areas and screen-off wake are not supported",fontSize=10.sp,color=t.muted) }
                     StatusPill(if(accessibility && admin) "READY" else "SETUP", accessibility && admin, t)
                 }
                 HorizontalDivider(color=t.bg)
                 PermissionLine("Accessibility service","Detects double-tap click gestures",accessibility,t,onAccessibility)
                 PermissionLine("Device administrator","Allows the phone to lock securely",admin,t,onAdmin)
-                Text("Enable both permissions to activate the gesture.",fontSize=10.sp,color=t.muted)
+                Text("This service only receives click events from interactive controls. It cannot detect taps anywhere on the display or wake a screen that is already off.",fontSize=10.sp,color=t.muted)
             }
         }
         Surface(color=t.primary,shape=RoundedCornerShape(25.dp),shadowElevation=5.dp,modifier=Modifier.fillMaxWidth().clickable { onManualLock() }) {
