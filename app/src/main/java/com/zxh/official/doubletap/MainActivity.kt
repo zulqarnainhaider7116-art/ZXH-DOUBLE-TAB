@@ -85,7 +85,7 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun Home(t: AppTheme, admin: Boolean, onTheme:(AppTheme)->Unit, onAdmin:()->Unit, onManualLock:()->Unit) {
-    Column(Modifier.fillMaxSize().background(t.bg).pointerInput(Unit) { detectTapGestures(onDoubleTap = { onManualLock() }) }.verticalScroll(rememberScrollState()).padding(horizontal=20.dp, vertical=18.dp), verticalArrangement=Arrangement.spacedBy(16.dp)) {
+    Column(Modifier.fillMaxSize().background(t.bg).statusBarsPadding().navigationBarsPadding().pointerInput(Unit) { detectTapGestures(onDoubleTap = { onManualLock() }) }.verticalScroll(rememberScrollState()).padding(horizontal=20.dp, vertical=18.dp), verticalArrangement=Arrangement.spacedBy(16.dp)) {
         Row(verticalAlignment=Alignment.CenterVertically) {
             Box(Modifier.size(50.dp).shadow(8.dp,RoundedCornerShape(17.dp)).background(Brush.linearGradient(listOf(t.second,t.primary)),RoundedCornerShape(17.dp)), contentAlignment=Alignment.Center) {
                 Text("ZXH",color=Color.White,fontWeight=FontWeight.Black,fontSize=15.sp)
