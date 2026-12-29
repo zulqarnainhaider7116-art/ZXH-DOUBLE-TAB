@@ -1,22 +1,14 @@
 package com.zxh.official.doubletap
 
 import android.accessibilityservice.AccessibilityService
-import android.app.admin.DevicePolicyManager
-import android.content.ComponentName
-import android.os.SystemClock
 import android.view.accessibility.AccessibilityEvent
 
+/**
+ * Intentionally does not convert ordinary click events into a "double tap".
+ * TYPE_VIEW_CLICKED is emitted by controls, not by arbitrary screen touches,
+ * and treating two unrelated clicks as a gesture can lock the device unexpectedly.
+ */
 class GlobalDoubleTapService : AccessibilityService() {
-    private var previousClickAt = 0L
-    override fun onAccessibilityEvent(event: AccessibilityEvent?) {
-        if (event?.eventType != AccessibilityEvent.TYPE_VIEW_CLICKED) return
-        val now = SystemClock.uptimeMillis()
-        if (previousClickAt != 0L && now - previousClickAt in 1..420) {
-            previousClickAt = 0L
-            val dpm = getSystemService(DEVICE_POLICY_SERVICE) as DevicePolicyManager
-            val admin = ComponentName(this, LockAdminReceiver::class.java)
-            if (dpm.isAdminActive(admin)) dpm.lockNow()
-        } else previousClickAt = now
-    }
-    override fun onInterrupt() { previousClickAt = 0L }
+    override fun onAccessibilityEvent(event: AccessibilityEvent?) = Unit
+    override fun onInterrupt() = Unit
 }
