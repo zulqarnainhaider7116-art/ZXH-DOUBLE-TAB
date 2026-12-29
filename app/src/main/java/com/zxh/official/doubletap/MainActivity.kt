@@ -22,7 +22,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Check
-import androidx.compose.material.icons.rounded.Fingerprint
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Security
@@ -159,7 +158,7 @@ private fun Home(t: AppTheme, admin: Boolean, onTheme:(AppTheme)->Unit, onAdmin:
 private fun PermissionLine(title:String, subtitle:String, enabled:Boolean, t:AppTheme, action:()->Unit) {
     Row(verticalAlignment=Alignment.CenterVertically) {
         Box(Modifier.size(36.dp).background(if(enabled) Color(0xFFE6F5EC) else t.soft,RoundedCornerShape(12.dp)),contentAlignment=Alignment.Center) {
-            Icon(if(title.startsWith("Accessibility")) Icons.Rounded.Fingerprint else Icons.Rounded.Lock,null,tint=if(enabled) Color(0xFF278451) else t.primary,modifier=Modifier.size(19.dp))
+            Icon(Icons.Rounded.Lock,null,tint=if(enabled) Color(0xFF278451) else t.primary,modifier=Modifier.size(19.dp))
         }
         Spacer(Modifier.width(10.dp))
         Column(Modifier.weight(1f),verticalArrangement=Arrangement.spacedBy(2.dp)) {
