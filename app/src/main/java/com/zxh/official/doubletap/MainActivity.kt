@@ -77,7 +77,7 @@ class MainActivity : ComponentActivity() {
             MaterialTheme(colorScheme = lightColorScheme(primary=chosen.primary, background=chosen.bg, surface=Color.White, onBackground=chosen.ink, onSurface=chosen.ink)) {
                 Home(chosen, adminState.value, accessibilityState.value,
                     onTheme = { chosen=it; prefs.edit().putString("theme_id",it.id).apply() },
-                    onAdmin=requestAdmin, onAccessibility=openAccessibility,
+                    onAdmin={ requestAdmin() }, onAccessibility={ openAccessibility() },
                     onManualLock={
                         if (adminEnabled()) (getSystemService(Context.DEVICE_POLICY_SERVICE) as DevicePolicyManager).lockNow()
                         else requestAdmin()
@@ -107,8 +107,7 @@ private fun Home(t: AppTheme, admin: Boolean, accessibility: Boolean, onTheme:(A
             Surface(color=Color(0xFFE4F5EA),shape=CircleShape) { Text("FREE  •  NO ADS",Modifier.padding(horizontal=11.dp,vertical=7.dp),color=Color(0xFF26764B),fontSize=9.sp,fontWeight=FontWeight.ExtraBold) }
         }
         Column(verticalArrangement=Arrangement.spacedBy(4.dp)) {
-            Text("Lock your phone with
-a simple double tap.",fontSize=26.sp,lineHeight=31.sp,fontWeight=FontWeight.Bold,color=t.ink)
+            Text("Lock your phone with\na simple double tap.",fontSize=26.sp,lineHeight=31.sp,fontWeight=FontWeight.Bold,color=t.ink)
             Text("Less button pressing. More convenience.",fontSize=13.sp,color=t.muted)
         }
         Surface(color=Color.White,shape=RoundedCornerShape(27.dp),border=BorderStroke(1.dp,t.primary.copy(alpha=.10f)),shadowElevation=7.dp,modifier=Modifier.fillMaxWidth()) {
