@@ -115,13 +115,13 @@ private fun Home(t: AppTheme, admin: Boolean, accessibility: Boolean, onTheme:(A
                 Row(verticalAlignment=Alignment.CenterVertically) {
                     Box(Modifier.size(44.dp).background(t.soft,RoundedCornerShape(15.dp)),contentAlignment=Alignment.Center) { Icon(Icons.Rounded.TouchApp,null,tint=t.primary,modifier=Modifier.size(24.dp)) }
                     Spacer(Modifier.width(11.dp))
-                    Column(Modifier.weight(1f)) { Text("Global double-tap lock",fontWeight=FontWeight.Bold,fontSize=15.sp,color=t.ink); Text("Gesture service status",fontSize=11.sp,color=t.muted) }
-                    StatusPill(if(accessibility && admin) "READY" else "SETUP", accessibility && admin, t)
+                    Column(Modifier.weight(1f)) { Text("Global double-tap limitation",fontWeight=FontWeight.Bold,fontSize=15.sp,color=t.ink); Text("Blank-area taps are blocked by Android",fontSize=11.sp,color=t.muted) }
+                    StatusPill("DEVICE LIMIT", false, t)
                 }
                 HorizontalDivider(color=t.bg)
-                PermissionLine("Accessibility service","Detects double-tap click gestures",accessibility,t,onAccessibility)
+                PermissionLine("Accessibility service","Cannot detect taps on blank areas or across apps",accessibility,t,onAccessibility)
                 PermissionLine("Device administrator","Allows the phone to lock securely",admin,t,onAdmin)
-                Text("Enable both permissions to activate the gesture.",fontSize=10.sp,color=t.muted)
+                Text("The manual lock button and app-icon lock work with Device Admin. Global double-tap needs system-level support.",fontSize=10.sp,color=t.muted)
             }
         }
         Surface(color=t.primary,shape=RoundedCornerShape(25.dp),shadowElevation=5.dp,modifier=Modifier.fillMaxWidth().clickable { onManualLock() }) {
